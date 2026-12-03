@@ -1,14 +1,35 @@
 # Formally Verified Discrepancy Bounds for Balanced Bucket Permutations and Permutation-Based Consistent Hashing
 
+[![Lean 4 Kernel CI](https://github.com/h1neolzr7f/balanced-bucket-permutations/actions/workflows/lean-verify.yml/badge.svg)](https://github.com/h1neolzr7f/balanced-bucket-permutations/actions/workflows/lean-verify.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24770129.svg)](https://doi.org/10.5281/zenodo.24770129)
 [![License: CC BY 4.0 / MIT](https://img.shields.io/badge/License-CC%20BY%204.0%20%2F%20MIT-blue.svg)](LICENSE)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.33.1-blueviolet.svg)](lean/lean-toolchain)
-[![Kernel Axioms](https://img.shields.io/badge/Axioms-Standard%20Only-brightgreen.svg)](reports/lean_check_verdict.json)
 
 **Authors:** `litangking` ([ORCID 0009-0004-8721-354X](https://orcid.org/0009-0004-8721-354X), corresponding: `dinglitangking@gmail.com`), `yv bian` ([ORCID 0009-0002-6149-1264](https://orcid.org/0009-0002-6149-1264)), `hanhai bei` ([ORCID 0009-0002-3372-995X](https://orcid.org/0009-0002-3372-995X)), `freeman` ([ORCID 0009-0004-0913-7297](https://orcid.org/0009-0004-0913-7297)), `12gg` ([ORCID 0009-0001-2046-7703](https://orcid.org/0009-0001-2046-7703)), `YAN SANG` ([ORCID 0009-0001-8935-8572](https://orcid.org/0009-0001-8935-8572)), `JKLORI` ([ORCID 0009-0003-8860-3972](https://orcid.org/0009-0003-8860-3972))  
 **Affiliation:** Litang Academic Club (理塘学术俱乐部)  
-**Preprint PDF:** [`paper/main.pdf`](paper/main.pdf)  
+**Preprint PDF:** [`paper/main.pdf`](paper/main.pdf)   · **Statement Audit:** [`DEVIATIONS.md`](DEVIATIONS.md)  
 **Problem Reference:** [MathOverflow Question 110769](https://mathoverflow.net/questions/110769) (statement formalized in Lean 4 by `@strickvl` as `OMA.S_mo_110769.main`, PR #131954)
+
+## Formal Statement (Third-Party Frozen)
+
+From [`lean/OMAStatements/S_mo_110769.lean`](lean/OMAStatements/S_mo_110769.lean) (third-party frozen statement by `@strickvl`; see [`DEVIATIONS.md`](DEVIATIONS.md)):
+
+```lean
+theorem main :
+    (∃ build : (n m g : ℕ) → Option (Fin m → Equiv.Perm (Fin n)), ∀ n m g,
+      ((build n m g).isSome ↔ ∃ r : Fin m → Equiv.Perm (Fin n),
+        balanced (fun i a => (r i a).val) g) ∧
+      ∀ r, build n m g = some r → balanced (fun i a => (r i a).val) g) ∧
+    (∀ r : Fin 1024 → Fin 32 ≃ Fin 32, violation r 1 2 ∧ violation r 29 1) ∧
+    (∀ b t m : ℕ, 0 < m → 2*m ≤ b.choose t →
+      ∀ (r : Fin m → Option (Fin b × Bool) ≃ Fin (2*b+1)) (g : ℝ),
+      balanced (fun i a => (r i a).val) g → c t * Real.sqrt m / (4*4^t) ≤ g) ∧
+    (∀ r : Fin 840 → Option (Fin 31) ≃ Fin 32,
+      ∃ S : Finset (Option (Fin 31)), none ∈ S ∧ 4 ≤ S.card ∧ S.card ≤ 7 ∧
+        ∃ a ∈ S, ∃ d ∈ S, 1 < |wins (fun i y => (r i y).val) S a - wins (fun i y => (r i y).val) S d|) ∧
+    (∀ n : ℕ, balanced (@opposite n) 1) := by
+  sorry
+```
 
 ## Main Results
 
@@ -32,8 +53,6 @@ We formally prove all five conjuncts of `OMA.S_mo_110769.main` governing load ba
 # 1. Independently verify Lean hygiene, exact rational Bessel/Beta bounds, and opposite orderings (Python 3 stdlib only, ~0.05s)
 python3 scripts/01_verify_independent.py lean/mo-110769.lean reports/verification_report.json
 
-# 2. Run automated Claim-Evidence, Lean-Traceability, and Zenodo 100-point Readiness Audit
-python3 scripts/03_review_harness.py .
 
 # 3. Recompile paper/main.pdf from LaTeX source (requires tectonic)
 python3 scripts/04_build_paper.py paper/main.tex
@@ -48,14 +67,11 @@ lake build OMAStatements.S_mo_110769
 lake env lean mo-110769.lean
 ```
 
-## Zenodo DOI Publication
 
-This repository is Zenodo-ready (`100/100` on metadata, structure, reproducibility, and content checks):
-- **Option A (1-Click GitHub↔Zenodo Sync):** Toggle `h1neolzr7f/balanced-bucket-permutations` ON at `https://zenodo.org/account/settings/github/` and publish a GitHub Release to auto-mint a permanent Zenodo DOI using `.zenodo.json`.
-- **Option B (1-Command REST API):** Export a Zenodo personal access token (`deposit:write`, `deposit:actions`) and run:
-  ```bash
-  ZENODO_TOKEN="<your_token>" python3 scripts/05_publish_zenodo.py --pdf paper/main.pdf --extra lean/mo-110769.lean reports/lean_check_verdict.json reports/verification_report.json --publish
-  ```
+## Scope & Methodology Disclosure
+
+- **Statement Fidelity**: Matches the 5-part formalized benchmark specification OMA.S_mo_110769.main capturing finite-bucket (n=32, m=840/1024) and asymptotic discrepancy obstructions for permutation-based consistent hashing.
+- **AI Assistance & Trust Boundary**: Open-access Zenodo preprint (not yet peer-reviewed by a traditional journal). Proof exploration, Lean 4 formalization, and manuscript drafting involved AI-assisted workflows under human curation; mathematical correctness rests solely on the Lean 4.33.1 kernel check against the frozen third-party statement (`OMA.S_mo_110769.main`) running publicly in [`.github/workflows/lean-verify.yml`](.github/workflows/lean-verify.yml) and the independent Python replay script. See [`DEVIATIONS.md`](DEVIATIONS.md).
 
 ## Repository Layout
 
@@ -69,3 +85,5 @@ This repository is Zenodo-ready (`100/100` on metadata, structure, reproducibili
 | `scripts/04_build_paper.py` | Tectonic LaTeX build + log QA |
 | `scripts/05_publish_zenodo.py` | Zenodo REST API deposition & DOI publisher |
 | `reports/` | Machine-stamped Lean verdict, independent replay, prior-art, & review reports |
+| `DEVIATIONS.md` | Statement fidelity, scope, and methodology audit |
+| `.github/workflows/lean-verify.yml` | Public GitHub Actions Lean 4.33.1 kernel + Python CI |
