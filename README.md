@@ -54,7 +54,7 @@ We formally prove all five conjuncts of `OMA.S_mo_110769.main` governing load ba
 python3 scripts/01_verify_independent.py lean/mo-110769.lean reports/verification_report.json
 
 
-# 3. Recompile paper/main.pdf from LaTeX source (requires tectonic)
+# 2. Recompile paper/main.pdf from LaTeX source (requires tectonic)
 python3 scripts/04_build_paper.py paper/main.tex
 ```
 
